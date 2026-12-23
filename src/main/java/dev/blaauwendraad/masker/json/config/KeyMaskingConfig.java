@@ -218,7 +218,7 @@ public final class KeyMaskingConfig {
          * @param config the {@link KeyMaskingConfig} to copy the masking settings from
          * @return the builder instance
          */
-        public Builder from(KeyMaskingConfig config) {
+        Builder from(KeyMaskingConfig config) {
             this.maskStringsWith(config.getStringValueMasker());
             this.maskNumbersWith(config.getNumberValueMasker());
             this.maskBooleansWith(config.getBooleanValueMasker());

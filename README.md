@@ -618,6 +618,10 @@ String maskedJson = jsonMasker.mask(json);
 To customize how all values are masked by default, use `maskWith` with a `KeyMaskingConfig`. It is a shorthand for
 providing the default `maskStringsWith`, `maskNumbersWith` and `maskBooleansWith` in a single call.
 
+`maskWith` sets all three: value types not configured in the `KeyMaskingConfig` use the library defaults. It therefore
+cannot be combined with `maskStringsWith`, `maskNumbersWith`, `maskBooleansWith` or their variants on the same
+`JsonMaskingConfig` builder.
+
 #### Usage
 
 ```java

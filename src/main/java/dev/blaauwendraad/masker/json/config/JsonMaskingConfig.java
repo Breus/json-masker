@@ -349,7 +349,7 @@ public final class JsonMaskingConfig {
             if (targetJsonPaths.contains(parsed) || targetJsonPathConfigs.containsKey(parsed)) {
                 throw new IllegalArgumentException(String.format("Duplicate JSONPath '%s'", jsonPath));
             }
-            if (targetKeyConfigs.containsKey(jsonPath)) {
+            if (targetKeyConfigs.containsKey(parsed.toString())) {
                 throw new IllegalArgumentException(
                         String.format("Duplicate JSONPath '%s', it is already registered as a key", jsonPath));
             }
@@ -449,9 +449,14 @@ public final class JsonMaskingConfig {
         }
 
         /**
-         * Mask all values according to the provided {@link KeyMaskingConfig}.
+         * Sets the default masking for strings, numbers and booleans from the provided {@link KeyMaskingConfig}.
+         *
+         * <p>Value types not configured in the provided config use the library defaults. This method therefore cannot
+         * be combined with the {@code maskStringsWith}, {@code maskNumbersWith}, {@code maskBooleansWith} methods of
+         * this builder or their variants, nor be called more than once.
          *
          * @return the builder instance
+         * @throws IllegalArgumentException if any default masking option was already set
          * @see dev.blaauwendraad.masker.json.config.KeyMaskingConfig
          */
         public Builder maskWith(KeyMaskingConfig maskingConfig) {

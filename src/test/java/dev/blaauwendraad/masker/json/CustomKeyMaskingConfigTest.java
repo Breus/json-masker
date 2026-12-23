@@ -658,5 +658,29 @@ class CustomKeyMaskingConfigTest {
                         .build())
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("already registered as a key");
+        assertThatThrownBy(() -> JsonMaskingConfig.builder()
+                        .maskKeys("$.a", KeyMaskingConfig.builder().build())
+                        .maskJsonPaths("$[a]", KeyMaskingConfig.builder().build())
+                        .build())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("already registered as a key");
+    }
+
+    @Test
+    void maskWithCannotBeCombinedWithOtherDefaultMaskingOptions() {
+        var stringsOnlyConfig = KeyMaskingConfig.builder().maskStringsWith("■").build();
+
+        assertThatThrownBy(() -> JsonMaskingConfig.builder()
+                        .allowKeys("allowed")
+                        .maskWith(stringsOnlyConfig)
+                        .maskNumbersWith(0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("'maskNumbersWith' was already set");
+        assertThatThrownBy(() -> JsonMaskingConfig.builder()
+                        .allowKeys("allowed")
+                        .maskNumbersWith(0)
+                        .maskWith(stringsOnlyConfig))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("'maskNumbersWith' was already set");
     }
 }

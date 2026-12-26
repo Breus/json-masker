@@ -12,7 +12,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 
+@Isolated("Asserts that masking completes within a short time limit")
 class InvalidJsonTest {
 
     private final JsonMasker jsonMasker = JsonMasker.getMasker(

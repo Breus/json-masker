@@ -26,11 +26,17 @@ Jackson-based alternatives.**
 ```java
 var jsonMasker = JsonMasker.getMasker(Set.of("email", "password"));
 
-String masked = jsonMasker.mask("""
-        {"name": "John", "email": "user@example.com", "password": "secret123"}
-        """);
+String maskedJson = jsonMasker.mask(json);
+```
 
-// Result: {"name": "John", "email": "***", "password": "***"}
+```diff
+ {
+   "name": "John",
+-  "email": "user@example.com",
+-  "password": "secret123"
++  "email": "***",
++  "password": "***"
+ }
 ```
 
 ## Why JSON Masker?

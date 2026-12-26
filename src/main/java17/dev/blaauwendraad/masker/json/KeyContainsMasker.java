@@ -62,7 +62,8 @@ final class KeyContainsMasker implements JsonMasker {
             KeyMaskingConfig keyMaskingConfig = maskingConfig.isInAllowMode() ? maskingConfig.getDefaultConfig() : null;
 
             JsonPathTracker jsonPathTracker;
-            if (!maskingConfig.getTargetJsonPaths().isEmpty()) {
+            if (!maskingConfig.getTargetJsonPaths().isEmpty()
+                    || !maskingConfig.getJsonPathConfigs().isEmpty()) {
                 KeyMatcher.RadixTriePointer pointer = maskingState.getKeyMatcherRootNodePointer();
                 jsonPathTracker = new JsonPathTracker(keyMatcher, pointer);
                 keyMaskingConfig = keyMatcher.getMaskConfigIfMatched(

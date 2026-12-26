@@ -21,6 +21,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -34,11 +36,13 @@ import tools.jackson.databind.JsonNode;
  * thing that is tested it doesn't cause an exception or gets stuck in a loop.
  */
 @Tag("slow")
+@Execution(ExecutionMode.CONCURRENT)
 final class NoFailingExecutionFuzzingTest {
     // This timeout also includes mutating the JSON (e.g. injecting random whitespaces)
     private static final Duration JSON_MASKING_TIMEOUT = Duration.ofSeconds(1);
 
     @ParameterizedTest
+    @Execution(ExecutionMode.SAME_THREAD)
     @MethodSource("failureFuzzingConfigurations")
     // duration in seconds the tests runs for
     void regularRandomJson(JsonMaskingConfig jsonMaskingConfig) {

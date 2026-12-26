@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
@@ -161,8 +162,8 @@ final class KeyMatcher {
         byte[] lowerBytes = null;
         byte[] upperBytes = null;
         if (caseInsensitive) {
-            lowerBytes = key.toLowerCase().getBytes(StandardCharsets.UTF_8);
-            upperBytes = key.toUpperCase().getBytes(StandardCharsets.UTF_8);
+            lowerBytes = key.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8);
+            upperBytes = key.toUpperCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8);
             /*
              from inspecting the code, it looks like lower casing a character does not change the byte length
              on the same encoding, however the documentation explicitly mentions that resulting length might be

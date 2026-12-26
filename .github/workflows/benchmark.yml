@@ -33,22 +33,22 @@ jobs:
     env:
       COMMENT_FILE: ${{ github.workspace }}/benchmark-comment.md
     steps:
-      - id: get-master-sha
+      - id: get-main-sha
         run: |
-          # getting exact master sha at the moment to reference it in the comment
+          # getting exact main sha at the moment to reference it in the comment
           echo "sha=$( curl -u "u:${{ github.token }}" https://api.github.com/repos/${{ github.repository }}/git/ref/heads/${{ github.base_ref }} | jq .object.sha | tr -d '"' )" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v7
         with:
-          ref: ${{ steps.get-master-sha.outputs.sha }}
-          path: benchmark-master
+          ref: ${{ steps.get-main-sha.outputs.sha }}
+          path: benchmark-main
 
       - uses: actions/checkout@v7
         with:
           # https://github.com/actions/checkout/issues/518#issuecomment-890401887
           # When the up-to-date branch check is enabled, for some reason
           # the GitHub resolves "${{ github.event.pull_request.merge_commit_sha }}"
-          # to the master commit, which is wrong
+          # to the main commit, which is wrong
           # Also for the force-pushes it sometimes references the older commit, but in the branch ¯\_(ツ)_/¯
           ref: "${{ github.event.pull_request.head.sha }}"
           path: benchmark-pull-request
@@ -64,18 +64,18 @@ jobs:
         working-directory: benchmark-pull-request
         run: ./gradlew jmh -PjmhShort
 
-      - name: Run benchmarks (master)
-        working-directory: benchmark-master
+      - name: Run benchmarks (main)
+        working-directory: benchmark-main
         run: ./gradlew jmh -PjmhShort
 
       - name: Compose comment content
         run: |
           python3 benchmark-pull-request/.github/scripts/compare_benchmarks.py \
-            --master-sha "${{ steps.get-master-sha.outputs.sha }}" \
+            --main-sha "${{ steps.get-main-sha.outputs.sha }}" \
             --pr-sha "${{ github.event.pull_request.head.sha }}" \
             --base-ref "${{ github.base_ref }}" \
             --threshold 3.0 \
-            benchmark-master/build/results/jmh/results.txt \
+            benchmark-main/build/results/jmh/results.txt \
             benchmark-pull-request/build/results/jmh/results.txt \
             >> ${{ env.COMMENT_FILE }}
 

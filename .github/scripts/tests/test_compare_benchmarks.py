@@ -23,6 +23,7 @@ snapshot by running:
 
 import pathlib
 import sys
+import unittest
 
 # Allow importing compare_benchmarks from the parent scripts directory.
 _SCRIPTS_DIR = pathlib.Path(__file__).parent.parent
@@ -38,37 +39,46 @@ BASE_REF = "master"
 THRESHOLD = 3.0
 
 
-def test_comment_matches_snapshot() -> None:
-    master_raw, master_results = compare_benchmarks.parse_results(
-        str(_FIXTURES / "master.txt")
-    )
-    pr_raw, pr_results = compare_benchmarks.parse_results(
-        str(_FIXTURES / "pr.txt")
-    )
+class CompareBenchmarksTest(unittest.TestCase):
+    maxDiff = None
 
-    actual = compare_benchmarks.build_comment(
-        master_raw=master_raw,
-        pr_raw=pr_raw,
-        master_results=master_results,
-        pr_results=pr_results,
-        master_sha=MASTER_SHA,
-        pr_sha=PR_SHA,
-        base_ref=BASE_REF,
-        threshold=THRESHOLD,
-    )
+    def test_comment_matches_snapshot(self) -> None:
+        master_raw, master_results = compare_benchmarks.parse_results(
+            str(_FIXTURES / "master.txt")
+        )
+        pr_raw, pr_results = compare_benchmarks.parse_results(
+            str(_FIXTURES / "pr.txt")
+        )
 
-    expected = (_FIXTURES / "expected_comment.md").read_text(encoding="utf-8")
+        actual = compare_benchmarks.build_comment(
+            master_raw=master_raw,
+            pr_raw=pr_raw,
+            master_results=master_results,
+            pr_results=pr_results,
+            master_sha=MASTER_SHA,
+            pr_sha=PR_SHA,
+            base_ref=BASE_REF,
+            threshold=THRESHOLD,
+        )
 
-    assert actual == expected, (
-        "Script output no longer matches the committed snapshot.\n"
-        "If this change is intentional, update the snapshot by running:\n\n"
-        "    python3 .github/scripts/compare_benchmarks.py \\\n"
-        f"        --master-sha {MASTER_SHA} \\\n"
-        f"        --pr-sha {PR_SHA} \\\n"
-        f"        --base-ref {BASE_REF} \\\n"
-        f"        --threshold {THRESHOLD} \\\n"
-        "        .github/scripts/tests/fixtures/master.txt \\\n"
-        "        .github/scripts/tests/fixtures/pr.txt \\\n"
-        "        > .github/scripts/tests/fixtures/expected_comment.md\n\n"
-        "(Run from the repository root.)"
-    )
+        expected = (_FIXTURES / "expected_comment.md").read_text(encoding="utf-8")
+
+        self.assertEqual(
+            actual,
+            expected,
+            "Script output no longer matches the committed snapshot.\n"
+            "If this change is intentional, update the snapshot by running:\n\n"
+            "    python3 .github/scripts/compare_benchmarks.py \\\n"
+            f"        --master-sha {MASTER_SHA} \\\n"
+            f"        --pr-sha {PR_SHA} \\\n"
+            f"        --base-ref {BASE_REF} \\\n"
+            f"        --threshold {THRESHOLD} \\\n"
+            "        .github/scripts/tests/fixtures/master.txt \\\n"
+            "        .github/scripts/tests/fixtures/pr.txt \\\n"
+            "        > .github/scripts/tests/fixtures/expected_comment.md\n\n"
+            "(Run from the repository root.)",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
@@ -33,7 +34,8 @@ import tools.jackson.databind.JsonNode;
  * {@link JsonMasker} and {@link JsonMaskingConfig}.
  *
  * <p>For each {@link JsonMaskingConfig}, random JSON inputs are generated against which the masker runs and the only
- * thing that is tested it doesn't cause an exception or gets stuck in a loop.
+ * thing that is tested it doesn't cause an exception or gets stuck in a loop. Invalid JSON inputs may only cause an
+ * {@link InvalidJsonException}.
  */
 @Tag("slow")
 @Execution(ExecutionMode.CONCURRENT)
@@ -111,13 +113,32 @@ final class NoFailingExecutionFuzzingTest {
                                 new ByteArrayOutputStream()),
                         String.format("Streaming mode failed for the following JSON:%n%s", mutatedJsonNodeString));
             } else {
-                try {
-                    keyContainsMasker.mask(mutatedJsonNodeString);
-                } catch (RuntimeException e) {
-                    // ignoring failures for an invalid json
-                }
+                maskInvalidJson(keyContainsMasker, mutatedJsonNodeString);
+                String truncatedJson = mutatedJsonNodeString.substring(
+                        0, ThreadLocalRandom.current().nextInt(mutatedJsonNodeString.length() + 1));
+                lastExecutedJson.set(truncatedJson);
+                maskInvalidJson(keyContainsMasker, truncatedJson);
             }
             randomTestsExecuted.incrementAndGet();
+        }
+    }
+
+    /** Masks the JSON with both APIs, which may only fail with an {@link InvalidJsonException}. */
+    private static void maskInvalidJson(JsonMasker jsonMasker, String json) {
+        try {
+            jsonMasker.mask(json);
+        } catch (InvalidJsonException e) {
+            // expected for invalid JSON
+        } catch (RuntimeException e) {
+            fail(String.format("Failed for the following invalid JSON:%n%s", json), e);
+        }
+        try {
+            jsonMasker.mask(
+                    new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)), new ByteArrayOutputStream());
+        } catch (InvalidJsonException e) {
+            // expected for invalid JSON
+        } catch (RuntimeException e) {
+            fail(String.format("Streaming mode failed for the following invalid JSON:%n%s", json), e);
         }
     }
 

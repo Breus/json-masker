@@ -6,14 +6,14 @@
 
 ### BaselineBenchmark
 
-| Method | characters | jsonSize | maskedKeyProbability | master (ops/s) | PR (ops/s) | change | master alloc (B/op) | PR alloc (B/op) | alloc change |
+| Method | characters | jsonSize | maskedKeyProbability | main (ops/s) | PR (ops/s) | change | main alloc (B/op) | PR alloc (B/op) | alloc change |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `writeFile` | `unicode` | `1kb` | `0.1` | `8,293` | `7,003` | 🔴 -15.5% | `5,920.3` | `5,920.3` | ⚪ +0.0% |
 
 <details>
 <summary>Full results — BaselineBenchmark</summary>
 
-| Method | characters | jsonSize | maskedKeyProbability | master (ops/s) | PR (ops/s) | change | master alloc (B/op) | PR alloc (B/op) | alloc change |
+| Method | characters | jsonSize | maskedKeyProbability | main (ops/s) | PR (ops/s) | change | main alloc (B/op) | PR alloc (B/op) | alloc change |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `countBytes` | `unicode` | `1kb` | `0.1` | `2,518,975` | `2,533,217` | ⚪ +0.6% | `0.0010` | `0.0010` | ⚪ +0.0% |
 | `jacksonParseAndMask` | `unicode` | `1kb` | `0.1` | `40,769` | `40,460` | ⚪ -0.8% | `58,184.1` | `58,456.1` | ⚪ +0.5% |
@@ -32,7 +32,7 @@ _No significant changes (all within 3.0%)._
 <details>
 <summary>Full results — InstanceCreationBenchmark</summary>
 
-| Method | numberOfTargetKeys | master (ops/s) | PR (ops/s) | change | master alloc (B/op) | PR alloc (B/op) | alloc change |
+| Method | numberOfTargetKeys | main (ops/s) | PR (ops/s) | change | main alloc (B/op) | PR alloc (B/op) | alloc change |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `jsonMasker` | `1000` | `1,564` | `1,587` | ⚪ +1.4% | `1,637,307` | `1,637,212` | ⚪ -0.0% |
 
@@ -42,7 +42,7 @@ _No significant changes (all within 3.0%)._
 
 ### JsonMaskerBenchmark
 
-| Method | characters | jsonPath | jsonSize | maskedKeyProbability | master (ops/s) | PR (ops/s) | change | master alloc (B/op) | PR alloc (B/op) | alloc change |
+| Method | characters | jsonPath | jsonSize | maskedKeyProbability | main (ops/s) | PR (ops/s) | change | main alloc (B/op) | PR alloc (B/op) | alloc change |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `jsonMaskerByteArrayStreams` | `unicode` | `true` | `1kb` | `0.1` | `221,516` | `275,345` | 🟢 +24.3% | `12,184.0` | `12,184.0` | ⚪ -0.0% |
 | `jsonMaskerString` | `unicode` | `false` | `1kb` | `0.1` | `243,638` | `232,464` | 🔴 -4.6% | `10,176.0` | `10,176.0` | ⚪ +0.0% |
@@ -50,7 +50,7 @@ _No significant changes (all within 3.0%)._
 <details>
 <summary>Full results — JsonMaskerBenchmark</summary>
 
-| Method | characters | jsonPath | jsonSize | maskedKeyProbability | master (ops/s) | PR (ops/s) | change | master alloc (B/op) | PR alloc (B/op) | alloc change |
+| Method | characters | jsonPath | jsonSize | maskedKeyProbability | main (ops/s) | PR (ops/s) | change | main alloc (B/op) | PR alloc (B/op) | alloc change |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `jsonMaskerByteArrayStreams` | `unicode` | `false` | `1kb` | `0.1` | `241,303` | `234,946` | ⚪ -2.6% | `10,840.0` | `10,840.0` | ⚪ +0.0% |
 | `jsonMaskerByteArrayStreams` | `unicode` | `true` | `1kb` | `0.1` | `221,516` | `275,345` | 🟢 +24.3% | `12,184.0` | `12,184.0` | ⚪ -0.0% |
@@ -70,7 +70,7 @@ _No significant changes (all within 3.0%)._
 <details>
 <summary>Full results — LargeKeySetInstanceCreationBenchmark</summary>
 
-| Method | keyLength | numberOfTargetKeys | master (ops/s) | PR (ops/s) | change | master alloc (B/op) | PR alloc (B/op) | alloc change |
+| Method | keyLength | numberOfTargetKeys | main (ops/s) | PR (ops/s) | change | main alloc (B/op) | PR alloc (B/op) | alloc change |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `jsonMasker` | `100` | `1000` | `117.37` | `115.85` | ⚪ -1.3% | `32,372,334` | `32,372,239` | ⚪ -0.0% |
 
@@ -80,7 +80,7 @@ _No significant changes (all within 3.0%)._
 
 ### StreamTypeBenchmark
 
-| Method | jsonSize | streamInputType | streamOutputType | master (ops/s) | PR (ops/s) | change | master alloc (B/op) | PR alloc (B/op) | alloc change |
+| Method | jsonSize | streamInputType | streamOutputType | main (ops/s) | PR (ops/s) | change | main alloc (B/op) | PR alloc (B/op) | alloc change |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `jsonMaskerStreams` | `1kb` | `ByteArrayStream` | `ByteArrayStream` | `220,008` | `227,667` | 🟢 +3.5% | `12,184.0` | `12,184.0` | ⚪ +0.0% |
 | `jsonMaskerStreams` | `1kb` | `FileStream` | `FileStream` | `5,474` | `5,818` | 🟢 +6.3% | `9,392.4` | `9,392.4` | ⚪ -0.0% |
@@ -88,7 +88,7 @@ _No significant changes (all within 3.0%)._
 <details>
 <summary>Full results — StreamTypeBenchmark</summary>
 
-| Method | jsonSize | streamInputType | streamOutputType | master (ops/s) | PR (ops/s) | change | master alloc (B/op) | PR alloc (B/op) | alloc change |
+| Method | jsonSize | streamInputType | streamOutputType | main (ops/s) | PR (ops/s) | change | main alloc (B/op) | PR alloc (B/op) | alloc change |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `jsonMaskerStreams` | `1kb` | `ByteArrayStream` | `ByteArrayStream` | `220,008` | `227,667` | 🟢 +3.5% | `12,184.0` | `12,184.0` | ⚪ +0.0% |
 | `jsonMaskerStreams` | `1kb` | `ByteArrayStream` | `FileStream` | `6,179` | `6,162` | ⚪ -0.3% | `9,208.4` | `9,208.4` | ⚪ +0.0% |
@@ -101,14 +101,14 @@ _No significant changes (all within 3.0%)._
 
 ### ValueMaskerBenchmark
 
-| Method | characters | jsonSize | maskedKeyProbability | master (ops/s) | PR (ops/s) | change | master alloc (B/op) | PR alloc (B/op) | alloc change |
+| Method | characters | jsonSize | maskedKeyProbability | main (ops/s) | PR (ops/s) | change | main alloc (B/op) | PR alloc (B/op) | alloc change |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `maskWithTextValueFunction` | `unicode` | `1kb` | `0.1` | `588,537` | `585,127` | ⚪ -0.6% | `1,848.0` | `1,776.0` | 🟢 -3.9% |
 
 <details>
 <summary>Full results — ValueMaskerBenchmark</summary>
 
-| Method | characters | jsonSize | maskedKeyProbability | master (ops/s) | PR (ops/s) | change | master alloc (B/op) | PR alloc (B/op) | alloc change |
+| Method | characters | jsonSize | maskedKeyProbability | main (ops/s) | PR (ops/s) | change | main alloc (B/op) | PR alloc (B/op) | alloc change |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `maskWithRawValueFunction` | `unicode` | `1kb` | `0.1` | `624,328` | `617,057` | ⚪ -1.2% | `1,632.0` | `1,632.0` | ⚪ +0.0% |
 | `maskWithStatic` | `unicode` | `1kb` | `0.1` | `666,894` | `671,402` | ⚪ +0.7% | `1,272.0` | `1,272.0` | ⚪ +0.0% |
@@ -146,7 +146,7 @@ ValueMaskerBenchmark.maskWithTextValueFunction                           unicode
 </details>
 
 <details>
-<summary>Raw output (master @ e3a00f2)</summary>
+<summary>Raw output (main @ e3a00f2)</summary>
 
 ```text
 Benchmark                                                           (characters)  (jsonPath)  (jsonSize)  (keyLength)  (maskedKeyProbability)  (numberOfTargetKeys)  (streamInputType)  (streamOutputType)   Mode  Cnt         Score       Error   Units

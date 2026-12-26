@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
-Compares two JMH results.txt files (master vs PR) and produces a Markdown
+Compares two JMH results.txt files (main vs PR) and produces a Markdown
 comment with per-benchmark-class tables showing ops/s and allocation rate
 side-by-side, with a collapsed full-results section per class.
 
 Usage:
-    python3 compare_benchmarks.py [options] <master-results.txt> <pr-results.txt>
+    python3 compare_benchmarks.py [options] <main-results.txt> <pr-results.txt>
 
 Options:
-    --master-sha SHA      Git SHA of the master commit (for display)
+    --main-sha SHA      Git SHA of the main commit (for display)
     --pr-sha SHA          Git SHA of the PR commit (for display)
-    --base-ref REF        Base branch name (for display, default: master)
+    --base-ref REF        Base branch name (for display, default: main)
     --threshold FLOAT     Percentage threshold for regression/improvement
                           indicators and for hiding unchanged rows (default: 1.0)
 """
@@ -187,7 +187,7 @@ def parse_results(path: str) -> tuple[list[str], list[BenchmarkResult]]:
 
 
 def make_key(result: BenchmarkResult) -> tuple:
-    """Stable dict key for joining master and PR results."""
+    """Stable dict key for joining main and PR results."""
     return (result.benchmark,) + tuple(sorted(result.params.items()))
 
 
@@ -211,14 +211,14 @@ def format_score(score: float, unit: str = "") -> str:
         return f"{score:.4f}"
 
 
-def change_cell(master_score: float, pr_score: float, threshold: float, inverted: bool = False) -> str:
+def change_cell(main_score: float, pr_score: float, threshold: float, inverted: bool = False) -> str:
     """
     Returns a formatted change cell.
     inverted=True means lower is better (used for allocation rate).
     """
-    if master_score == 0:
+    if main_score == 0:
         return "N/A"
-    pct = (pr_score - master_score) / master_score * 100
+    pct = (pr_score - main_score) / main_score * 100
     if inverted:
         improved = pct < -threshold
         regressed = pct > threshold
@@ -237,20 +237,20 @@ def change_cell(master_score: float, pr_score: float, threshold: float, inverted
 
 
 def _is_significant(
-    master_r: Optional[BenchmarkResult],
+    main_r: Optional[BenchmarkResult],
     pr_r: Optional[BenchmarkResult],
     threshold: float,
 ) -> bool:
     """Returns True if this row has a change strictly exceeding the threshold in either metric."""
-    if master_r is None or pr_r is None:
+    if main_r is None or pr_r is None:
         return True  # added/removed benchmarks are always significant
 
-    ops_pct = abs((pr_r.score - master_r.score) / master_r.score * 100) if master_r.score != 0 else 0
+    ops_pct = abs((pr_r.score - main_r.score) / main_r.score * 100) if main_r.score != 0 else 0
     if ops_pct > threshold:
         return True
 
-    if master_r.alloc_score is not None and pr_r.alloc_score is not None and master_r.alloc_score != 0:
-        alloc_pct = abs((pr_r.alloc_score - master_r.alloc_score) / master_r.alloc_score * 100)
+    if main_r.alloc_score is not None and pr_r.alloc_score is not None and main_r.alloc_score != 0:
+        alloc_pct = abs((pr_r.alloc_score - main_r.alloc_score) / main_r.alloc_score * 100)
         if alloc_pct > threshold:
             return True
 
@@ -259,7 +259,7 @@ def _is_significant(
 
 def _build_class_table(
     class_keys: list[tuple],
-    master_map: dict,
+    main_map: dict,
     pr_map: dict,
     param_cols: list[str],
     threshold: float,
@@ -278,13 +278,13 @@ def _build_class_table(
 
     # Determine unit from any result in this class
     sample = next(
-        (master_map.get(k) or pr_map.get(k) for k in class_keys),
+        (main_map.get(k) or pr_map.get(k) for k in class_keys),
         None,
     )
     unit = sample.unit if sample else "ops/s"
 
     has_alloc = any(
-        (master_map.get(k) and master_map[k].alloc_score is not None)
+        (main_map.get(k) and main_map[k].alloc_score is not None)
         or (pr_map.get(k) and pr_map[k].alloc_score is not None)
         for k in class_keys
     )
@@ -292,10 +292,10 @@ def _build_class_table(
     # Header
     param_header = (" | ".join(active_params) + " | ") if active_params else ""
     alloc_header = (
-        f" | master alloc (B/op) | PR alloc (B/op) | alloc change" if has_alloc else ""
+        f" | main alloc (B/op) | PR alloc (B/op) | alloc change" if has_alloc else ""
     )
     header = (
-        f"| Method | {param_header}master ({unit}) | PR ({unit}) | change"
+        f"| Method | {param_header}main ({unit}) | PR ({unit}) | change"
         f"{alloc_header} |"
     )
     sep_params = (" | ".join(["---"] * len(active_params)) + " | ") if active_params else ""
@@ -304,10 +304,10 @@ def _build_class_table(
 
     rows = [header, separator]
     for key in class_keys:
-        master_r = master_map.get(key)
+        main_r = main_map.get(key)
         pr_r = pr_map.get(key)
 
-        if significant_only and not _is_significant(master_r, pr_r, threshold):
+        if significant_only and not _is_significant(main_r, pr_r, threshold):
             continue
 
         param_dict = dict(key[1:])
@@ -315,19 +315,19 @@ def _build_class_table(
 
         method_name = key[0].split(".")[-1] if "." in key[0] else key[0]
 
-        master_cell = f"`{format_score(master_r.score, unit)}`" if master_r else "N/A"
+        main_cell = f"`{format_score(main_r.score, unit)}`" if main_r else "N/A"
         pr_cell = f"`{format_score(pr_r.score, unit)}`" if pr_r else "N/A"
 
-        if master_r and pr_r:
-            change = change_cell(master_r.score, pr_r.score, threshold)
-        elif master_r:
+        if main_r and pr_r:
+            change = change_cell(main_r.score, pr_r.score, threshold)
+        elif main_r:
             change = "➖ removed"
         else:
             change = "➕ added"
 
         alloc_cells = ""
         if has_alloc:
-            m_alloc = master_r.alloc_score if master_r else None
+            m_alloc = main_r.alloc_score if main_r else None
             p_alloc = pr_r.alloc_score if pr_r else None
             m_alloc_cell = f"`{format_score(m_alloc, 'B/op')}`" if m_alloc is not None else "N/A"
             p_alloc_cell = f"`{format_score(p_alloc, 'B/op')}`" if p_alloc is not None else "N/A"
@@ -339,7 +339,7 @@ def _build_class_table(
                 alloc_ch = "N/A"
             alloc_cells = f" | {m_alloc_cell} | {p_alloc_cell} | {alloc_ch}"
 
-        rows.append(f"| `{method_name}` | {param_cells}{master_cell} | {pr_cell} | {change}{alloc_cells} |")
+        rows.append(f"| `{method_name}` | {param_cells}{main_cell} | {pr_cell} | {change}{alloc_cells} |")
 
     if len(rows) == 2:
         # Only header + separator, no data rows matched
@@ -349,13 +349,13 @@ def _build_class_table(
 
 
 def build_sections(
-    master_results: list[BenchmarkResult],
+    main_results: list[BenchmarkResult],
     pr_results: list[BenchmarkResult],
     threshold: float,
 ) -> str:
-    master_map = {make_key(r): r for r in master_results}
+    main_map = {make_key(r): r for r in main_results}
     pr_map = {make_key(r): r for r in pr_results}
-    all_keys = sorted(master_map.keys() | pr_map.keys())
+    all_keys = sorted(main_map.keys() | pr_map.keys())
 
     if not all_keys:
         return "_No benchmark results found._\n"
@@ -363,7 +363,7 @@ def build_sections(
     # Collect all parameter column names (preserving first-seen order)
     all_param_names: list[str] = []
     seen_params: set[str] = set()
-    for r in master_results + pr_results:
+    for r in main_results + pr_results:
         for k in r.params:
             if k not in seen_params:
                 all_param_names.append(k)
@@ -381,10 +381,10 @@ def build_sections(
     sections: list[str] = []
     for cls, keys in class_keys.items():
         sig_table = _build_class_table(
-            keys, master_map, pr_map, all_param_names, threshold, significant_only=True
+            keys, main_map, pr_map, all_param_names, threshold, significant_only=True
         )
         full_table = _build_class_table(
-            keys, master_map, pr_map, all_param_names, threshold, significant_only=False
+            keys, main_map, pr_map, all_param_names, threshold, significant_only=False
         )
 
         section_lines = [f"### {cls}\n"]
@@ -407,18 +407,18 @@ def build_sections(
 
 
 def build_comment(
-    master_raw: list[str],
+    main_raw: list[str],
     pr_raw: list[str],
-    master_results: list[BenchmarkResult],
+    main_results: list[BenchmarkResult],
     pr_results: list[BenchmarkResult],
-    master_sha: str,
+    main_sha: str,
     pr_sha: str,
     base_ref: str,
     threshold: float,
 ) -> str:
-    sections = build_sections(master_results, pr_results, threshold)
+    sections = build_sections(main_results, pr_results, threshold)
 
-    master_display = f"{base_ref} @ {master_sha[:7]}" if master_sha else base_ref
+    main_display = f"{base_ref} @ {main_sha[:7]}" if main_sha else base_ref
     pr_display = f"PR @ {pr_sha[:7]}" if pr_sha else "PR"
 
     # Raw output: filter out gc.* lines for readability
@@ -428,7 +428,7 @@ def build_comment(
             if not GC_ALLOC_NORM_PATTERN.search(l) and not GC_OTHER_PATTERN.search(l)
         )
 
-    master_raw_text = filter_raw(master_raw)
+    main_raw_text = filter_raw(main_raw)
     pr_raw_text = filter_raw(pr_raw)
 
     comment = f"""> [!NOTE]
@@ -448,10 +448,10 @@ def build_comment(
 </details>
 
 <details>
-<summary>Raw output ({master_display})</summary>
+<summary>Raw output ({main_display})</summary>
 
 ```text
-{master_raw_text}
+{main_raw_text}
 ```
 
 </details>
@@ -465,11 +465,11 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8")
 
     parser = argparse.ArgumentParser(description="Compare JMH benchmark results.")
-    parser.add_argument("master", help="Path to master results.txt")
+    parser.add_argument("main", help="Path to main results.txt")
     parser.add_argument("pr", help="Path to PR results.txt")
-    parser.add_argument("--master-sha", default="", help="Git SHA of master commit")
+    parser.add_argument("--main-sha", default="", help="Git SHA of main commit")
     parser.add_argument("--pr-sha", default="", help="Git SHA of PR commit")
-    parser.add_argument("--base-ref", default="master", help="Base branch name")
+    parser.add_argument("--base-ref", default="main", help="Base branch name")
     parser.add_argument(
         "--threshold",
         type=float,
@@ -478,15 +478,15 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    master_raw, master_results = parse_results(args.master)
+    main_raw, main_results = parse_results(args.main)
     pr_raw, pr_results = parse_results(args.pr)
 
     comment = build_comment(
-        master_raw=master_raw,
+        main_raw=main_raw,
         pr_raw=pr_raw,
-        master_results=master_results,
+        main_results=main_results,
         pr_results=pr_results,
-        master_sha=args.master_sha,
+        main_sha=args.main_sha,
         pr_sha=args.pr_sha,
         base_ref=args.base_ref,
         threshold=args.threshold,

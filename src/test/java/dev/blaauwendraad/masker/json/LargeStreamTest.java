@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.io.TempDir;
  * the expected result file. Then it runs the masker in buffering mode and checks that the actual result matches the
  * expected result.
  */
+@Tag("slow")
 final class LargeStreamTest {
     Path inputFilePath;
     Path expectedResultFilePath;

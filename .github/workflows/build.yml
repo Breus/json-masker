@@ -86,7 +86,7 @@ jobs:
         uses: mikepenz/action-junit-report@v6
         if: ${{ !cancelled() }} # always run even if the previous step fails
         with:
-          report_paths: '**/build/test-results/test/TEST-*.xml'
+          report_paths: '**/build/test-results/*/TEST-*.xml'
 
       - name: Upload SNAPSHOT artifacts to Sonatype
         id: upload_snapshot_artifacts

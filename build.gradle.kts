@@ -174,8 +174,19 @@ tasks {
         options.release = 17
     }
 
+    // The test task runs against the main classes, which excludes the version-specific classes in the multi-release JAR.
+    val jarTest by registering(Test::class) {
+        description = "Runs all tests not tagged as slow against the packaged multi-release JAR."
+        group = LifecycleBasePlugin.VERIFICATION_GROUP
+        testClassesDirs = sourceSets.test.get().output.classesDirs
+        classpath = files(jar) + (sourceSets.test.get().runtimeClasspath - sourceSets.main.get().output)
+        useJUnitPlatform {
+            excludeTags("slow")
+        }
+    }
+
     check {
-        dependsOn("spotlessCheck")
+        dependsOn("spotlessCheck", jarTest)
     }
 
     test {

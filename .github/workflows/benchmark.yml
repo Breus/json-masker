@@ -1,6 +1,6 @@
 name: Benchmarks
 on:
-  pull_request_target:
+  pull_request:
     branches:
       - master
 
@@ -10,8 +10,7 @@ concurrency:
 
 jobs:
   benchmarks:
-    # Runs on pull_request_target, so the job has a write-capable token and the default branch cache scope.
-    # Benchmarking a fork would mean building and running its code in that trusted context, so forks are skipped.
+    # Pull requests from forks get a read-only token, which cannot post the results comment, so they are skipped.
     if: ${{ github.repository == 'Breus/json-masker'
       && github.event.pull_request.head.repo.full_name == github.repository }}
     permissions:

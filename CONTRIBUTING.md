@@ -15,7 +15,7 @@ We use GitHub to host the code, have discussions about (additional) features, tr
 
 To contribute to this project, please open a pull request as follows:
 
-1. Create a fork of the repository and branch from the master branch
+1. Create a fork of the repository and branch from the main branch
 2. If you've added any new functionality, make sure to add full test coverage
 3. If you've changed APIs, update the JavaDoc
 4. Ensure the test suite passes

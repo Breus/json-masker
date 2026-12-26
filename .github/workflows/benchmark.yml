@@ -2,7 +2,7 @@ name: Benchmarks
 on:
   pull_request:
     branches:
-      - master
+      - main
     # Only changes to these files can affect the benchmark results or how they are reported
     paths:
       - 'src/main/**'

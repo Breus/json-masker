@@ -1,12 +1,10 @@
 package dev.blaauwendraad.masker.json;
 
 /**
- * Calling any of the mask methods of the {@link JsonMasker} can result in two cases:
+ * Thrown when the {@link JsonMasker} cannot process the input: because it is invalid JSON, because it is nested too
+ * deeply, or because it contains a key or value that is too long for the streaming API.
  *
- * <ol>
- *   <li>In case valid JSON was provided, valid JSON is returned according to the provided masking configurations
- *   <li>In case invalid JSON was provided, the exception defined in this class is thrown
- * </ol>
+ * <p>Not all invalid JSON is detected, so the absence of this exception does not mean that the input was valid.
  */
 public class InvalidJsonException extends RuntimeException {
     public InvalidJsonException(String message, Throwable cause) {

@@ -1,9 +1,7 @@
 import net.ltgt.gradle.errorprone.errorprone
 import org.gradle.nativeplatform.platform.internal.DefaultNativePlatform
-import org.sonarqube.gradle.SonarTask
 
 plugins {
-    alias(libs.plugins.sonarqube)
     alias(libs.plugins.test.logger)
     alias(libs.plugins.nexus.publish)
     alias(libs.plugins.jmh)
@@ -12,7 +10,6 @@ plugins {
     `maven-publish`
     `java-library`
     signing
-    jacoco
 }
 
 spotless {
@@ -168,15 +165,6 @@ jmh {
     }
 }
 
-sonar {
-    properties {
-        property("sonar.host.url", "https://sonarcloud.io")
-        property("sonar.organization", "breus")
-        property("sonar.projectKey", "Breus_json-masker")
-        property("sonar.java.source", "17")
-    }
-}
-
 tasks {
     compileJava {
         options.release = 11
@@ -254,15 +242,5 @@ tasks {
         val options = options as StandardJavadocDocletOptions
         options.addBooleanOption("html5", true)
         options.addStringOption("Xdoclint:all,-missing", "-quiet")
-    }
-
-    jacocoTestReport {
-        reports {
-            xml.required = true
-        }
-    }
-
-    withType<SonarTask> {
-        dependsOn(jacocoTestReport)
     }
 }

@@ -28,6 +28,22 @@ public class JSONTestSuiteTest {
     private static final List<String> PRODUCING_STACK_OVER_FLOW =
             List.of("n_structure_100000_opening_arrays.json", "n_structure_open_array_object.json");
 
+    /** Includes files in which a misplaced quote makes the masker read a closing quote as an opening one. */
+    private static final List<String> UNTERMINATED_STRING_VALUE = List.of(
+            "n_object_bracket_key.json",
+            "n_object_missing_key.json",
+            "n_object_unquoted_key.json",
+            "n_string_leading_uescaped_thinspace.json",
+            "n_structure_object_with_comment.json",
+            "n_object_unterminated-value.json",
+            "n_string_1_surrogate_then_escape.json",
+            "n_string_escaped_backslash_bad.json",
+            "n_string_incomplete_escape.json",
+            "n_string_single_doublequote.json",
+            "n_string_start_escape_unclosed.json",
+            "n_structure_array_with_unclosed_string.json",
+            "n_structure_open_array_open_string.json");
+
     private static final List<String> INVALID_UTF_8 = List.of(
             "i_string_1st_surrogate_but_2nd_missing.json",
             "i_string_1st_valid_surrogate_2nd_invalid.json",
@@ -38,7 +54,6 @@ public class JSONTestSuiteTest {
             "i_string_invalid_surrogate.json",
             "i_string_inverted_surrogates_U+1D11E.json",
             "i_string_lone_second_surrogate.json",
-            "n_string_1_surrogate_then_escape.json",
             "n_string_1_surrogate_then_escape_u.json",
             "n_string_1_surrogate_then_escape_u1.json",
             "n_string_1_surrogate_then_escape_u1x.json",
@@ -128,7 +143,7 @@ public class JSONTestSuiteTest {
                 .maskBooleansWith(ValueMaskers.withRawValueFunction(value -> value))
                 .build());
 
-        if (PRODUCING_STACK_OVER_FLOW.contains(file.name)) {
+        if (isRejected(file.name)) {
             InputStream inputStream = new ByteArrayInputStream(file.originalContent);
             OutputStream outputStream = new ByteArrayOutputStream();
             Assertions.assertThatThrownBy(() -> jsonMasker.mask(inputStream, outputStream))
@@ -141,7 +156,7 @@ public class JSONTestSuiteTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("allWithoutStackOverFlow")
+    @MethodSource("allNotRejected")
     void shouldMaskAllTestCasesPredictably(String testName, JsonTestSuiteFile file) {
         // masks everything
         JsonMasker jsonMasker = JsonMasker.getMasker(
@@ -157,7 +172,7 @@ public class JSONTestSuiteTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("allWithoutStackOverFlow")
+    @MethodSource("allNotRejected")
     void mustPassSuiteWithNoopTextFunction(String testName, JsonTestSuiteFile file) {
         // masks everything with withTextFunction, that is equivalent to default masker settings
         JsonMasker jsonMasker = JsonMasker.getMasker(JsonMaskingConfig.builder()
@@ -195,9 +210,12 @@ public class JSONTestSuiteTest {
         return loadSuite(name -> name.startsWith("n_")).stream().map(file -> Arguments.of(file.name, file));
     }
 
-    private static Stream<Arguments> allWithoutStackOverFlow() {
-        return loadSuite(name -> !PRODUCING_STACK_OVER_FLOW.contains(name)).stream()
-                .map(file -> Arguments.of(file.name, file));
+    private static Stream<Arguments> allNotRejected() {
+        return loadSuite(name -> !isRejected(name)).stream().map(file -> Arguments.of(file.name, file));
+    }
+
+    private static boolean isRejected(String fileName) {
+        return PRODUCING_STACK_OVER_FLOW.contains(fileName) || UNTERMINATED_STRING_VALUE.contains(fileName);
     }
 
     private static List<JsonTestSuiteFile> loadSuite(Predicate<String> predicate) {
@@ -207,7 +225,7 @@ public class JSONTestSuiteTest {
                         try {
                             var fileName = file.getFileName().toString();
                             var content = Files.readAllBytes(file);
-                            if (PRODUCING_STACK_OVER_FLOW.contains(fileName)) {
+                            if (isRejected(fileName)) {
                                 return new JsonTestSuiteFile(fileName, content, null);
                             }
                             var maskedContent =

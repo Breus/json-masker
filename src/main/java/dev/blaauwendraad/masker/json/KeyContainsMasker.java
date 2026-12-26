@@ -281,10 +281,13 @@ final class KeyContainsMasker implements JsonMasker {
      * @param maskingState the current {@link MaskingState} for which the current index must correspond to the opening
      *     quote of the string value in the input array
      * @param keyMaskingConfig the {@link KeyMaskingConfig} for the corresponding JSON key
+     * @throws InvalidJsonException if the input ends before the closing quote of the string value
      */
     private void maskString(MaskingState maskingState, KeyMaskingConfig keyMaskingConfig) {
         maskingState.registerTokenStartIndex();
-        stepOverStringValue(maskingState);
+        if (!stepOverStringValue(maskingState)) {
+            throw new InvalidJsonException("Invalid JSON input provided: string value is not terminated");
+        }
 
         keyMaskingConfig.getStringValueMasker().maskValue(maskingState);
 
@@ -405,17 +408,19 @@ final class KeyContainsMasker implements JsonMasker {
      * quote).
      *
      * @param maskingState the current {@link MaskingState}
+     * @return {@code true} if the closing quote was found, {@code false} if the input ended before it
      */
-    private static void stepOverStringValue(MaskingState maskingState) {
+    private static boolean stepOverStringValue(MaskingState maskingState) {
         boolean isEscapeCharacter = false;
         while (maskingState.next()) {
             byte b = maskingState.byteAtCurrentIndex();
             if (!isEscapeCharacter && b == '"') {
                 maskingState.next(); // step over the closing quote
-                break;
+                return true;
             }
             isEscapeCharacter = !isEscapeCharacter && b == '\\';
         }
+        return false;
     }
 
     /**

@@ -2,19 +2,19 @@ name: Build
 on:
   push:
     branches:
-      - master
+      - main
     tags-ignore:
       - '*'
   pull_request:
     branches:
-      - master
+      - main
   workflow_dispatch:
 
 concurrency:
-  # On master, we don't want any jobs cancelled so the sha is used to name the group
+  # On main, we don't want any jobs cancelled so the sha is used to name the group
   # On PR branches, we cancel the job if new commits are pushed
   # More info: https://stackoverflow.com/a/68422069/253468
-  group: ${{ (github.ref == 'refs/heads/master') && format('{0}-{1}', github.workflow_ref, github.sha) || format('{0}-{1}', github.workflow_ref, github.head_ref) }}
+  group: ${{ (github.ref == 'refs/heads/main') && format('{0}-{1}', github.workflow_ref, github.sha) || format('{0}-{1}', github.workflow_ref, github.head_ref) }}
   cancel-in-progress: true
 
 jobs:
@@ -88,7 +88,7 @@ jobs:
 
       - name: Upload SNAPSHOT artifacts to Sonatype
         id: upload_snapshot_artifacts
-        if: ${{ github.ref == 'refs/heads/master' }}
+        if: ${{ github.ref == 'refs/heads/main' }}
         env:
           SONATYPE_TOKEN_USERNAME: ${{ secrets.SONATYPE_TOKEN_USERNAME }}
           SONATYPE_TOKEN_PASSWORD: ${{ secrets.SONATYPE_TOKEN_PASSWORD }}

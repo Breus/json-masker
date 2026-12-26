@@ -428,6 +428,9 @@ final class KeyContainsMasker implements JsonMasker {
         maskingState.next();
         int objectDepth = 1;
         while (objectDepth > 0) {
+            if (maskingState.endOfJson()) {
+                throw new InvalidJsonException("Invalid JSON input provided: object is not closed");
+            }
             // We need to specifically step over strings to not consider curly brackets which are part of a string
             // this will expand until the end of unescaped double quote, so we're guaranteed to never have unescaped
             // quote in this condition
@@ -455,6 +458,9 @@ final class KeyContainsMasker implements JsonMasker {
         maskingState.next();
         int arrayDepth = 1;
         while (arrayDepth > 0) {
+            if (maskingState.endOfJson()) {
+                throw new InvalidJsonException("Invalid JSON input provided: array is not closed");
+            }
             // We need to specifically step over strings to not consider square brackets which are part of a string
             // this will expand until the end of unescaped double quote, so we're guaranteed to never have unescaped
             // quote in this condition

@@ -14,8 +14,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <ul>
  *   <li>Descendant segments
- *   <li>Child segments
- *   <li>Name selectors
+ *   <li>Quoted name selectors, such as {@code $['a']}
  *   <li>Array slice selectors
  *   <li>Index selectors
  *   <li>Filter selectors

@@ -94,7 +94,7 @@ public class JsonPathParser {
             } else if ((symbol == ']' && nextSymbol == '.') || (symbol == ']' && nextSymbol == '[')) {
                 segments.add(segment.toString());
                 segment.setLength(0);
-                i++; // NOSONAR this statement skips the next segment delimiter symbol
+                i++; // this statement skips the next segment delimiter symbol
             } else if (symbol != '[') {
                 segment.append(symbol);
             }

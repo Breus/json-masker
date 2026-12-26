@@ -3,6 +3,7 @@ package dev.blaauwendraad.masker.json;
 import dev.blaauwendraad.masker.json.config.JsonMaskingConfig;
 import java.io.IOException;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -184,5 +185,14 @@ final class AllowModeTest {
                                    "|":    "&&&",   ")+*":   {
                                     "allowedKey": "Nested allowed value" }   ,"number"    :"###" ,     ",    #":   "&&&" }
                         """, jsonMasker));
+    }
+
+    @Test
+    void shouldMaskKeyWithNulCharacterInPlaceOfAllowedCharacter() {
+        JsonMasker jsonMasker = JsonMasker.getMasker(
+                JsonMaskingConfig.builder().allowKeys("user_id").build());
+
+        JsonMaskerTestUtil.assertJsonMaskerApiEquivalence(
+                jsonMasker, "{\"user\\u0000id\": \"secret\"}", "{\"user\\u0000id\": \"***\"}");
     }
 }

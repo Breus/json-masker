@@ -82,9 +82,8 @@ final class KeyMatcher {
             var childBytes = new byte[2];
             commonPrefix.add(childBytes);
             childBytes[0] = node.childrenLowercase.firstKey();
-            if (!node.childrenUppercase.isEmpty()) {
-                childBytes[1] = node.childrenUppercase.firstKey();
-            }
+            // without a separate upper-case byte, both cases are the same byte
+            childBytes[1] = node.childrenUppercase.isEmpty() ? childBytes[0] : node.childrenUppercase.firstKey();
 
             node = node.childrenLowercase.firstEntry().getValue();
         }

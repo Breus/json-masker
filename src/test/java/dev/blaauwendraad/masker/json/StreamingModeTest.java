@@ -10,12 +10,14 @@ import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** The test suite covers different circumstances under which the streaming buffer ends */
 class StreamingModeTest {
@@ -83,6 +85,48 @@ class StreamingModeTest {
         // maximum guaranteed JSON token size to work correctly is roughly 4 million characters, but can be up to
         // 16 million depending on where this token is located and the tokens before and after it
         String json = "{\"%s\":\"hello\"}".formatted("a".repeat(17_000_000));
+
+        Assertions.assertThatThrownBy(() -> jsonMasker.mask(
+                        new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)), new ByteArrayOutputStream()))
+                .isInstanceOf(InvalidJsonException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "{\"allowed\":[",
+                "{\"allowed\":{",
+                "{\"allowed\":[\"value\"",
+                "{\"allowed\":{\"key\":\"value\"",
+                "{\"allowed\":[[1]",
+                "{\"allowed\":{\"key\":{}"
+            })
+    void shouldStopReadingWhenAllowedValueIsNotClosed(String json) {
+        JsonMasker jsonMasker = JsonMasker.getMasker(
+                JsonMaskingConfig.builder().allowKeys("allowed").build());
+        AtomicInteger flushes = new AtomicInteger();
+        OutputStream outputStream = new ByteArrayOutputStream() {
+            @Override
+            public void flush() {
+                flushes.incrementAndGet();
+            }
+        };
+
+        Assertions.assertThatThrownBy(() ->
+                        jsonMasker.mask(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)), outputStream))
+                .isInstanceOf(InvalidJsonException.class)
+                .hasMessageEndingWith("is not closed");
+        Assertions.assertThat(flushes).hasValueLessThan(10);
+    }
+
+    @Test
+    void shouldNotCloseAllowedArrayWithBytesOfPreviousBuffer() {
+        JsonMaskingConfig config =
+                JsonMaskingConfig.builder().allowKeys("allowed").build();
+        JsonMaskingConfigTestUtil.setBufferSize(config, 16);
+        JsonMasker jsonMasker = JsonMasker.getMasker(config);
+        // the first 16 bytes fill the buffer, the remaining 12 leave closing brackets of the first 16 behind them
+        String json = "[[[[[[[1]]]]]]] " + "{\"allowed\":[";
 
         Assertions.assertThatThrownBy(() -> jsonMasker.mask(
                         new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)), new ByteArrayOutputStream()))

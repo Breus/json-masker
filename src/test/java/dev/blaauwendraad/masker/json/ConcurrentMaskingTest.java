@@ -7,8 +7,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.IntStream;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("slow")
 public class ConcurrentMaskingTest {
     private static final Duration MAX_CONCURRENT_TEST_RUN = Duration.ofSeconds(10);
     private static final String JSON_INPUT = """

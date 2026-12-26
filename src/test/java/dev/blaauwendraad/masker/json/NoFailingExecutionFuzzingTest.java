@@ -20,6 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -32,6 +33,7 @@ import tools.jackson.databind.JsonNode;
  * <p>For each {@link JsonMaskingConfig}, random JSON inputs are generated against which the masker runs and the only
  * thing that is tested it doesn't cause an exception or gets stuck in a loop.
  */
+@Tag("slow")
 final class NoFailingExecutionFuzzingTest {
     // This timeout also includes mutating the JSON (e.g. injecting random whitespaces)
     private static final Duration JSON_MASKING_TIMEOUT = Duration.ofSeconds(1);

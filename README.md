@@ -121,7 +121,7 @@ JSON Masker supports two modes:
   objects, will be masked, recursively
 * Ability to define a custom masking strategy per value type
     - **(default)** mask strings with a different string: `"maskMe": "secret"` -> `"maskMe": "***"`
-    - mask _characters_ of a string with a different character: `"maskMe": "secret"` -> `"maskMe": "*****"` (preserves
+    - mask _characters_ of a string with a different character: `"maskMe": "secret"` -> `"maskMe": "******"` (preserves
       length)
     - **(default)** mask numbers with a string: `"maskMe": 12345` -> `"maskMe": "###"` (changes number type to string)
     - mask numbers with a different number: `"maskMe": 12345` -> `"maskMe": 0` (preserves number type)
@@ -363,11 +363,13 @@ jsonMasker.mask(jsonInputStream, jsonOutputStream);
 
 To have more control over the nesting, JSONPath can be used to specify the keys that need to be masked (allowed).
 
+A JSONPath consists of key names, in dot notation (`$.payment.iban`) or in bracket notation without quotes
+(`$[payment][iban]`), and wildcards (`*`), which match any key or array element.
+
 The following JSONPath features are not supported:
 
 * Descendant segments.
-* Child segments.
-* Name selectors.
+* Quoted name selectors, such as `$['payment']`.
 * Array slice selectors.
 * Index selectors.
 * Filter selectors.
@@ -685,8 +687,8 @@ String maskedJson = jsonMasker.mask(json);
 -    "secret: very much"
 +    "***"
    ],
--  "email": "agavlyukovskiy@gmail.com"
-+  "email": "ag***iy@gmail.com"
+-  "email": "some-customer-email@example.com"
++  "email": "so***il@example.com"
  }
 ```
 

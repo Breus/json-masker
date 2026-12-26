@@ -35,34 +35,23 @@ String masked = jsonMasker.mask("""
 
 ## Why JSON Masker?
 
-| Feature                  |  JSON Masker   | Jackson + Manual |    Regex    |
-|--------------------------|:--------------:|:----------------:|:-----------:|
-| **Performance**          | 🏎️ 454K ops/s |   🐢 40K ops/s   | 🐌 5K ops/s |
-| **Convenient API**       |       ✅        |     ❌ Manual     |  ❌ Manual   |
-| **Zero Dependencies**    |       ✅        |        ❌         |      ✅      |
-| **JSONPath Support**     |       ✅        |   ⚠️ Extra lib   |      ❌      |
-| **Streaming API**        |       ✅        |        ✅         |      ❌      |
-| **Preserves Formatting** |       ✅        |        ❌         |      ✅      |
-| **Lightweight**          |     ~60 KB     |     ~2.5 MB+     |     N/A     |
+| Feature                  | JSON Masker | Jackson + Manual |  Regex   |
+|--------------------------|:-----------:|:----------------:|:--------:|
+| **Performance**          |  454K ops/s |    40K ops/s     | 5K ops/s |
+| **Convenient API**       |     Yes     |      Manual      |  Manual  |
+| **Zero Dependencies**    |     Yes     |        No        |   Yes    |
+| **JSONPath Support**     |     Yes     |    Extra lib     |    No    |
+| **Streaming API**        |     Yes     |       Yes        |    No    |
+| **Preserves Formatting** |     Yes     |        No        |   Yes    |
+| **Lightweight**          |    ~60 KB   |     ~2.5 MB+     |   N/A    |
 
 ## Use Cases
 
-- **📝 Logging**: Safely log JSON payloads without exposing PII, passwords, or API keys
-- **🔒 GDPR Compliance**: Mask personal data before storing or transmitting
-- **🐛 Debugging**: Share JSON data with support teams while protecting sensitive fields
-- **📊 Analytics**: Process JSON data while anonymizing user information
-- **🔄 API Proxies**: Sanitize responses before forwarding to third parties
-
-## Table of Contents
-
-- [Getting Started](#getting-started)
-- [Features](#features)
-- [JDK Compatibility](#jdk-compatibility)
-- [Usage Examples](#usage-examples)
-- [Performance](#performance)
-- [Contributing](#contributing)
-
----
+- **Logging**: Safely log JSON payloads without exposing PII, passwords, or API keys
+- **GDPR Compliance**: Mask personal data before storing or transmitting
+- **Debugging**: Share JSON data with support teams while protecting sensitive fields
+- **Analytics**: Process JSON data while anonymizing user information
+- **API Proxies**: Sanitize responses before forwarding to third parties
 
 ## Getting Started
 
@@ -95,7 +84,7 @@ var jsonMasker = JsonMasker.getMasker(Set.of("email", "ssn", "creditCard"));
 String masked = jsonMasker.mask(jsonString);
 ```
 > [!TIP]
-> Reuse the `JsonMasker` instance: it pre-processes keys for optimal performance!
+> Reuse the `JsonMasker` instance: it pre-processes keys for faster lookups.
 
 ---
 
@@ -731,15 +720,6 @@ JsonMaskerBenchmark.jsonMaskerString        unicode        true         1kb     
 
 Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md) to get started.
 
-- 🐛 Found a bug? [Open an issue](https://github.com/Breus/json-masker/issues)
-- 💡 Have an idea? [Start a discussion](https://github.com/Breus/json-masker/discussions)
-- 🔧 Want to contribute? [Submit a PR](https://github.com/Breus/json-masker/pulls)
-
----
-
-<div align="center">
-
-### ⭐ If this project helps you, consider giving it a star!
-
-</div>
-
+- Found a bug? [Open an issue](https://github.com/Breus/json-masker/issues)
+- Have an idea? [Start a discussion](https://github.com/Breus/json-masker/discussions)
+- Want to contribute? [Submit a PR](https://github.com/Breus/json-masker/pulls)

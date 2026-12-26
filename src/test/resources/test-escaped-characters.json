@@ -164,7 +164,7 @@
   {
     "maskingConfig": {
       "maskKeys": [
-        "\\\"a",
+        "\"a",
         "b"
       ]
     },

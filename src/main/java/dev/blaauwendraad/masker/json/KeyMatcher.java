@@ -40,6 +40,9 @@ import org.jspecify.annotations.Nullable;
  */
 final class KeyMatcher {
     private static final int SKIP_KEY_LOOKUP = -1;
+    /** A byte that never occurs in UTF-8 encoded text. */
+    private static final byte INVALID_ESCAPE = (byte) 0xFF;
+
     private final JsonMaskingConfig maskingConfig;
     /** Used for look-ups in combination with JSONPaths */
     private final RadixTrieNode root;
@@ -385,6 +388,16 @@ final class KeyMatcher {
                 i--; // to offset loop increment
             } else {
                 byte b = bytes[i];
+                if (b == '\\') {
+                    i++; // step over the backslash
+                    if (i == endIndex) {
+                        return null;
+                    }
+                    b = unescape(bytes[i]);
+                    if (b == INVALID_ESCAPE) {
+                        return null;
+                    }
+                }
                 if (!node.descent(b)) {
                     return null;
                 }
@@ -392,6 +405,33 @@ final class KeyMatcher {
         }
 
         return node;
+    }
+
+    /**
+     * Returns the character represented by a two-character JSON escape sequence, e.g. a line feed for {@code \n}.
+     *
+     * @param escapedCharacter the character following the backslash
+     * @return the unescaped character, or {@link #INVALID_ESCAPE} if JSON does not define such an escape sequence
+     */
+    private static byte unescape(byte escapedCharacter) {
+        switch (escapedCharacter) {
+            case '"':
+            case '\\':
+            case '/':
+                return escapedCharacter;
+            case 'b':
+                return '\b';
+            case 'f':
+                return '\f';
+            case 'n':
+                return '\n';
+            case 'r':
+                return '\r';
+            case 't':
+                return '\t';
+            default:
+                return INVALID_ESCAPE;
+        }
     }
 
     /**

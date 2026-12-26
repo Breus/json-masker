@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 final class KeyMatcherTest {
     private static final Set<String> keys = Set.of("maskMe", "maskme", "\u000F\u0017\u0017\u000Bs\b\u0014X");
@@ -130,6 +131,25 @@ final class KeyMatcherTest {
         KeyMatcher keyMatcher =
                 new KeyMatcher(JsonMaskingConfig.builder().maskKeys(Set.of(key)).build());
         assertThatConfig(keyMatcher, key).isNotNull();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"user\u0000id", "user\\u0000id"})
+    void shouldNotMatchNulCharacterWithCharacterWithoutUppercase(String key) {
+        KeyMatcher keyMatcher =
+                new KeyMatcher(JsonMaskingConfig.builder().maskKeys("user_id").build());
+        assertThatConfig(keyMatcher, "USER_ID").isNotNull();
+        assertThatConfig(keyMatcher, key).isNull();
+    }
+
+    @Test
+    void shouldNotMatchNulCharacterWhenCaseSensitive() {
+        KeyMatcher keyMatcher = new KeyMatcher(JsonMaskingConfig.builder()
+                .maskKeys("maskMe")
+                .caseSensitiveTargetKeys()
+                .build());
+        assertThatConfig(keyMatcher, "maskMe").isNotNull();
+        assertThatConfig(keyMatcher, "\u0000".repeat(6)).isNull();
     }
 
     private ObjectAssert<KeyMaskingConfig> assertThatConfig(KeyMatcher keyMatcher, String key) {

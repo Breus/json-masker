@@ -661,9 +661,14 @@ final class KeyMatcher {
          * after it ('.*.')
          */
         boolean isJsonPathWildcard() {
-            return currentMatchingNode.child((byte) '*', currentMatchingNodePrefixIndex) != null
-                    && (currentMatchingNode.isTerminalNode(currentMatchingNodePrefixIndex + 1)
-                            || currentMatchingNode.child((byte) '.', currentMatchingNodePrefixIndex + 1) != null);
+            RadixTrieNode asteriskNode = currentMatchingNode.child((byte) '*', currentMatchingNodePrefixIndex);
+            if (asteriskNode == null) {
+                return false;
+            }
+            // the asterisk is either part of the prefix of the current node, or leads to a child node
+            int nextPrefixIndex = asteriskNode == currentMatchingNode ? currentMatchingNodePrefixIndex + 1 : 0;
+            return asteriskNode.isTerminalNode(nextPrefixIndex)
+                    || asteriskNode.child((byte) '.', nextPrefixIndex) != null;
         }
 
         boolean isTerminalNode() {

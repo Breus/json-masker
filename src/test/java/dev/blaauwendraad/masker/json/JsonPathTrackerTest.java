@@ -126,6 +126,15 @@ class JsonPathTrackerTest {
     }
 
     @Test
+    void shouldMatchKeyStartingWithAsterisk() {
+        JsonMasker jsonMasker = JsonMasker.getMasker(
+                JsonMaskingConfig.builder().maskJsonPaths("$.*a.x", "$.b.y").build());
+
+        assertThat(jsonMasker.mask("{\"*a\":{\"x\":1,\"y\":1},\"b\":{\"x\":1,\"y\":1},\"c\":{\"x\":1}}"))
+                .isEqualTo("{\"*a\":{\"x\":\"###\",\"y\":1},\"b\":{\"x\":1,\"y\":\"###\"},\"c\":{\"x\":1}}");
+    }
+
+    @Test
     void shouldNotMatchJsonPathPrefix() {
         KeyMatcher keyMatcher = new KeyMatcher(
                 JsonMaskingConfig.builder().maskJsonPaths("$.maskMe").build());

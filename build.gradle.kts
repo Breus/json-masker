@@ -87,7 +87,7 @@ publishing {
             pom {
                 name = project.name
                 description = project.description
-                url = "https://github.com/Breus/json-masker"
+                url = "https://json-masker.blaauwendraad.dev"
                 licenses {
                     license {
                         name = "MIT License"

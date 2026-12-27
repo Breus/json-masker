@@ -1,0 +1,13 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "JSON Masker",
+  "description": "Java library that masks values in JSON by key or JSONPath, for example to keep sensitive data out of logs and API responses. Fast, with a low memory footprint and no runtime dependencies.",
+  "excludeFolders": ["adr", "benchmark-history", ".github"],
+  "excludeFiles": ["CONTRIBUTING.md", "SECURITY.md", "LICENSE.md"],
+  "rules": [
+    "Create a JsonMasker once and reuse it: it is thread-safe, and creating it prepares the key lookup",
+    "Use mask(byte[]) instead of mask(String) when the JSON is already available as UTF-8 bytes",
+    "Use maskKeys to mask the listed keys, or allowKeys to mask everything except the listed keys",
+    "Only pass valid JSON: for invalid JSON, values may be left unmasked"
+  ]
+}

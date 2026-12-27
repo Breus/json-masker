@@ -316,7 +316,7 @@ final class KeyMatcher {
             // Any escaped character (6 bytes from the input) represents 1 to 4 bytes of unescaped key,
             // each of the bytes has to be matched against the trie to return a TrieNode
             if (isUnicodeEncodedCharacter(bytes, i, endIndex)) {
-                char unicodeHexBytesAsChar = Utf8Util.unicodeHexToChar(bytes, i + 2);
+                char unicodeHexBytesAsChar = unicodeHexToChar(bytes, i + 2);
                 i += 6;
                 if (unicodeHexBytesAsChar < 0x80) {
                     // < 128 (in decimal) fits in 7 bits which is 1 byte of data in UTF-8
@@ -356,7 +356,7 @@ final class KeyMatcher {
                     int codePoint = -1;
                     if (Character.isHighSurrogate(unicodeHexBytesAsChar) // first surrogate must be the high surrogate
                             && isUnicodeEncodedCharacter(bytes, i, endIndex)) {
-                        lowSurrogate = Utf8Util.unicodeHexToChar(bytes, i + 2);
+                        lowSurrogate = unicodeHexToChar(bytes, i + 2);
                         if (Character.isLowSurrogate(lowSurrogate)) {
                             codePoint = Character.toCodePoint(unicodeHexBytesAsChar, lowSurrogate);
                         }
@@ -404,6 +404,19 @@ final class KeyMatcher {
         }
 
         return node;
+    }
+
+    /**
+     * Returns the character represented by the four hexadecimal digits at the offset.
+     *
+     * @throws InvalidJsonException if any of the four bytes is not a hexadecimal digit
+     */
+    private static char unicodeHexToChar(byte[] bytes, int offset) {
+        try {
+            return Utf8Util.unicodeHexToChar(bytes, offset);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidJsonException(String.format("Invalid JSON input provided: %s", e.getMessage()), e);
+        }
     }
 
     /**

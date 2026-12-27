@@ -13,6 +13,8 @@ import java.util.concurrent.TimeoutException;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @Isolated("Asserts that masking completes within a short time limit")
 class InvalidJsonTest {
@@ -36,6 +38,18 @@ class InvalidJsonTest {
     void notFinishedString() {
         maskBytesWithinTimeLimit("\"a");
         maskStreamsWithinTimeLimit("\"a");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{\"\\uZZZZ\": 1}", "{\"\\uD83D\\uZZZZ\": 1}"})
+    void invalidUnicodeEscapeInKey(String json) {
+        Assertions.assertThatThrownBy(() -> jsonMasker.mask(json))
+                .isInstanceOf(InvalidJsonException.class)
+                .hasMessage("Invalid JSON input provided: Invalid hex character 'Z'");
+        Assertions.assertThatThrownBy(() -> jsonMasker.mask(
+                        new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)), new ByteArrayOutputStream()))
+                .isInstanceOf(InvalidJsonException.class)
+                .hasMessage("Invalid JSON input provided: Invalid hex character 'Z'");
     }
 
     private void maskBytesWithinTimeLimit(String json) {

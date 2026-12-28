@@ -1,5 +1,6 @@
 package dev.blaauwendraad.masker.json.util;
 
+import dev.blaauwendraad.masker.json.path.JsonPath;
 import dev.blaauwendraad.masker.json.path.JsonPathParser;
 import dev.blaauwendraad.masker.randomgen.RandomJsonGenerator;
 import java.util.AbstractMap;
@@ -25,7 +26,8 @@ public class JsonPathTestUtils {
      * down-left most key in the json is used as a prefix to the key.
      *
      * <p>Given that the input will expand to much larger set of JSONPaths, which would lead to skewed benchmarks, only
-     * the subset of JSONPaths is returned, that is equal to amount of incoming keys.
+     * a subset of JSONPaths is returned that has at most as many paths as there are incoming keys, and that contains no
+     * ambiguous combinations.
      *
      * @param keys a set of keys to be transformed into jason path keys. Assumed not to be jsonpath keys already.
      * @param json a target json.
@@ -64,7 +66,31 @@ public class JsonPathTestUtils {
         }
         List<String> allKeys = disambiguate(new ArrayList<>(transformedTargetKeys));
         Collections.shuffle(allKeys, new Random(RandomJsonGenerator.STATIC_RANDOM_SEED));
-        return new HashSet<>(allKeys.subList(0, Math.min(keys.size(), allKeys.size())));
+        return selectUnambiguous(allKeys, keys.size(), jsonPathParser);
+    }
+
+    /**
+     * Selects the first JSONPath keys that can be used together in one masking configuration. A key that is ambiguous
+     * in combination with the already selected keys, such as <code>$.a[*].b</code> and <code>$.a[*][*].c</code>, is
+     * skipped.
+     */
+    private static Set<String> selectUnambiguous(List<String> jsonPathKeys, int limit, JsonPathParser jsonPathParser) {
+        Set<String> selectedKeys = new HashSet<>();
+        Set<JsonPath> selectedJsonPaths = new HashSet<>();
+        for (String jsonPathKey : jsonPathKeys) {
+            if (selectedKeys.size() == limit) {
+                break;
+            }
+            JsonPath jsonPath = jsonPathParser.parse(jsonPathKey);
+            selectedJsonPaths.add(jsonPath);
+            try {
+                jsonPathParser.checkAmbiguity(selectedJsonPaths);
+                selectedKeys.add(jsonPathKey);
+            } catch (IllegalArgumentException e) {
+                selectedJsonPaths.remove(jsonPath);
+            }
+        }
+        return selectedKeys;
     }
 
     /**
